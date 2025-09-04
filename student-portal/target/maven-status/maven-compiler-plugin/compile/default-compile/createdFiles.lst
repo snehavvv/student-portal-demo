@@ -1,0 +1,9 @@
+com\example\studentportal\entity\Student.class
+com\example\studentportal\service\CourseService.class
+com\example\studentportal\controller\CourseController.class
+com\example\studentportal\repository\CourseRepository.class
+com\example\studentportal\StudentPortalApplication.class
+com\example\studentportal\entity\Course.class
+com\example\studentportal\repository\StudentRepository.class
+com\example\studentportal\controller\StudentController.class
+com\example\studentportal\service\StudentService.class
