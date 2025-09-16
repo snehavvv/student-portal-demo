@@ -49,4 +49,15 @@ public class StudentService {
         student.getCourses().add(course);
         return studentRepository.save(student);
     }
+
+    public boolean unenrollCourse(Long studentId, Long courseId) {
+        Student student = studentRepository.findById(studentId).orElse(null);
+        Course course = courseRepository.findById(courseId).orElse(null);
+        if (student == null || course == null) return false;
+        boolean removed = student.getCourses().remove(course);
+        if (removed) {
+            studentRepository.save(student);
+        }
+        return removed;
+    }
 }

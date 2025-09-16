@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>All Courses - Student Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-purple-100 to-blue-100 min-h-screen flex flex-col items-center justify-center">
+  <div class="bg-white rounded-xl shadow-lg p-8 w-full max-w-2xl mt-10">
+    <h2 class="text-3xl font-bold text-purple-700 mb-6 text-center">All Courses</h2>
+    <div id="coursesList" class="space-y-4"></div>
+    <div class="mt-8 text-center">
+      <button onclick="window.location.href='dashboard.html'" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded transition">Back to Dashboard</button>
+    </div>
+  </div>
+  <script>
+    const studentId = localStorage.getItem("studentId");
+    if (!studentId) window.location.href = "login.html";
+    let enrolledIds = [];
+    function loadCourses() {
+      Promise.all([
+        fetch('http://localhost:8080/courses').then(res => res.json()),
+        fetch(`http://localhost:8080/students/${studentId}`).then(res => res.json())
+      ]).then(([courses, student]) => {
+        enrolledIds = (student.courses || []).map(c => c.id);
+        if (courses.length === 0) {
+          document.getElementById('coursesList').innerHTML = '<div class="text-gray-500 text-center">No courses available.</div>';
+        } else {
+          document.getElementById('coursesList').innerHTML = courses.map(c => `
+            <div class='bg-blue-50 rounded p-4 shadow flex flex-col md:flex-row md:items-center md:justify-between'>
+              <div>
+                <h3 class='text-lg font-semibold'>${c.name}</h3>
+                <p>${c.description || ''}</p>
+                <p class='text-sm text-gray-500'>Course ID: ${c.id}</p>
+              </div>
+              <div class='mt-2 md:mt-0'>
+                ${enrolledIds.includes(c.id) ?
+                  `<button onclick='unenroll(${c.id})' class='bg-red-500 hover:bg-red-600 text-white font-semibold py-1 px-4 rounded transition'>Unenroll</button>` :
+                  `<button onclick='enroll(${c.id})' class='bg-green-500 hover:bg-green-600 text-white font-semibold py-1 px-4 rounded transition'>Enroll</button>`
+                }
+              </div>
+            </div>
+          `).join('');
+        }
+      });
+    }
+    function enroll(courseId) {
+      fetch(`http://localhost:8080/students/${studentId}/enroll/${courseId}`, { method: "POST" })
+        .then(res => {
+          if (res.ok) {
+            alert("Enrolled successfully!");
+            loadCourses();
+          } else {
+            alert("Failed to enroll. You may already be enrolled or the course ID is invalid.");
+          }
+        });
+    }
+    function unenroll(courseId) {
+      fetch(`http://localhost:8080/students/${studentId}/unenroll/${courseId}`, { method: "POST" })
+        .then(res => {
+          if (res.ok) {
+            alert("Unenrolled successfully!");
+            loadCourses();
+          } else {
+            alert("Failed to unenroll. You may not be enrolled in this course.");
+          }
+        });
+    }
+    loadCourses();
+  </script>
+</body>
+</html>
